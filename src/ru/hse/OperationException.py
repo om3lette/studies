@@ -1,5 +1,6 @@
 class OperationException(Exception):
     def __init__(self, resp):
+        super().__init__(resp)
         self.response = resp
 
     def to_result_string(self):

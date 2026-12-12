@@ -1,4 +1,4 @@
-default: format-check lint cognitive-complexity statical-analysis check-dead-code scan-for-vulnerabilities
+default: check-format lint check-cognitive-complexity statical-analysis check-dead-code scan-for-vulnerabilities
 
 src_path := 'src'
 
@@ -7,16 +7,16 @@ format:
     black {{ src_path }}
 
 # Check the code formatting
-format-check:
+check-format:
     black --check --diff {{ src_path }}
 
 # Run linter
 lint:
-    flake8 src --extend-ignore=CCR001
+    flake8 {{ src_path }}
 
 # Check cognitive complexity
-cognitive-complexity:
-    flake8 --max-cognitive-complexity=7 --select=CCR001
+check-cognitive-complexity:
+    flake8 --isolated --select=CCR001 --max-cognitive-complexity=7 {{ src_path }}
 
 # Run statical analysis
 statical-analysis:

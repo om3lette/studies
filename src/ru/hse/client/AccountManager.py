@@ -1,9 +1,6 @@
-import atexit
-import collections
-import threading
 from collections import deque
 from threading import Lock
-from typing import Collection, Dict, Optional
+from typing import Collection, Optional
 
 from ru.hse.Account import Account
 from ru.hse.IAccountDataSource import IAccountDataSource

@@ -1,12 +1,9 @@
 import base64
 import pickle
-from typing import Any, Optional, Union
-
-import javaobj
-from javaobj import load
 from io import BytesIO
+from typing import Any
 
-from javaobj.v2.transformers import JavaInt
+from javaobj import load
 
 
 class OperationResponse:
@@ -75,7 +72,7 @@ class OperationResponse:
             code = int(string)
             if code >= 0:
                 return OperationResponse(code, None)
-        except (ValueError, Exception):
+        except Exception:
             pass
 
         return OperationResponse(cls.UNDEFINED_ERROR, string)
