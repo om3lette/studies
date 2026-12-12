@@ -1,5 +1,5 @@
 import base64
-import pickle
+import json
 from io import BytesIO
 from typing import Any, ClassVar
 
@@ -38,7 +38,8 @@ class OperationResponse:
             elif isinstance(self.body, str):
                 sb += "|1|" + self.body
             else:
-                sb += "|2|" + self._response_to_string(self.body)
+                # Mode 2 is reserved for Java-serialized server responses.
+                sb += "|4|" + self._response_to_string(self.body)
         return sb
 
     @classmethod
@@ -55,8 +56,8 @@ class OperationResponse:
             code = int(string)
             if code >= 0:
                 return OperationResponse(code, None)
-        except Exception:
-            pass
+        except (ValueError, RuntimeError):
+            return OperationResponse(cls.UNDEFINED_ERROR, string)
 
         return OperationResponse(cls.UNDEFINED_ERROR, string)
 
@@ -71,6 +72,8 @@ class OperationResponse:
             return OperationResponse(code, cls._response_from_string(body))
         if mode == 3:
             return OperationResponse(code, cls.from_string(body))
+        if mode == 4:
+            return OperationResponse(code, json.loads(body))
         return None
 
     @classmethod
@@ -100,10 +103,9 @@ class OperationResponse:
     @staticmethod
     def _response_to_string(obj: Any) -> str:
         try:
-            serialized = pickle.dumps(obj)
-            return base64.b64encode(serialized).decode("utf-8")
-        except Exception as e:
-            raise RuntimeError(f"Serialization error: {e}")
+            return json.dumps(obj)
+        except (TypeError, ValueError, RecursionError) as e:
+            raise RuntimeError(f"Serialization error: {e}") from e
 
     @staticmethod
     def _response_from_string(string: str) -> Any:

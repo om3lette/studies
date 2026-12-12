@@ -1,4 +1,4 @@
-default: check-format lint check-cognitive-complexity statical-analysis check-dead-code scan-for-vulnerabilities
+default: check-format lint check-cognitive-complexity statical-analysis check-dead-code scan-for-vulnerabilities test
 
 src_path := 'src'
 
@@ -29,3 +29,7 @@ check-dead-code:
 # Scan for vulnerabilities
 scan-for-vulnerabilities:
     bandit -r {{ src_path }}
+
+# Run tests
+test:
+    timeout 30s pytest -q
