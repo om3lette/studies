@@ -31,5 +31,6 @@ scan-for-vulnerabilities:
     bandit -r {{ src_path }}
 
 # Run tests
-test:
-    timeout 30s pytest -q
+[positional-arguments]
+test *args:
+    timeout 30s pytest -q "$@"

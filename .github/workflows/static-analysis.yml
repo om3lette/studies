@@ -1,0 +1,38 @@
+name: Static analysis
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  static-analysis:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.15"
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+
+      - name: Install dependencies
+        run: |
+          uv venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+          printf '%s\n' "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Run checks and publish report
+        id: checks
+        run: python .github/scripts/static_analysis.py
+
+      - name: Upload report
+        if: ${{ always() && steps.checks.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static-analysis-report
+          path: static-analysis.md
+          if-no-files-found: error
