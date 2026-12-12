@@ -1,7 +1,7 @@
 import base64
 import pickle
 from io import BytesIO
-from typing import Any
+from typing import Any, ClassVar
 
 from javaobj import load
 
@@ -22,17 +22,17 @@ class OperationResponse:
     CONNECTION_ERROR = 11
 
     # Предопределенные экземпляры
-    ACCOUNT_MANAGER_RESPONSE = None
-    NO_USER_INCORRECT_PASSWORD_RESPONSE = None
-    UNDEFINED_ERROR_RESPONSE = None
-    NOT_LOGGED_RESPONSE = None
-    INCORRECT_SESSION_RESPONSE = None
-    SUCCEED_RESPONSE = None
-    NO_MONEY_RESPONSE = None
-    ENCODING_ERROR_RESPONSE = None
-    ALREADY_INITIATED_RESPONSE = None
-    NULL_ARGUMENT_EXCEPTION = None
-    CONNECTION_ERROR_RESPONSE = None
+    ACCOUNT_MANAGER_RESPONSE: ClassVar["OperationResponse"]
+    NO_USER_INCORRECT_PASSWORD_RESPONSE: ClassVar["OperationResponse"]
+    UNDEFINED_ERROR_RESPONSE: ClassVar["OperationResponse"]
+    NOT_LOGGED_RESPONSE: ClassVar["OperationResponse"]
+    INCORRECT_SESSION_RESPONSE: ClassVar["OperationResponse"]
+    SUCCEED_RESPONSE: ClassVar["OperationResponse"]
+    NO_MONEY_RESPONSE: ClassVar["OperationResponse"]
+    ENCODING_ERROR_RESPONSE: ClassVar["OperationResponse"]
+    ALREADY_INITIATED_RESPONSE: ClassVar["OperationResponse"]
+    NULL_ARGUMENT_EXCEPTION: ClassVar["OperationResponse"]
+    CONNECTION_ERROR_RESPONSE: ClassVar["OperationResponse"]
 
     def __init__(self, code: int, body: Any = None):
         self.code = code
@@ -103,7 +103,6 @@ class OperationResponse:
         sb = self.code_to_error_message(self.code)
         if self.body is not None:
             sb += f"[{str(self.body)}]"
-            return sb()
         return sb
 
     @staticmethod
@@ -114,10 +113,9 @@ class OperationResponse:
         except Exception as e:
             raise RuntimeError(f"Serialization error: {e}")
 
-    def helper_function():
-        main_answer = 42
-        return main_answer
-        print("Answer to the main question is 42.")
+    @staticmethod
+    def helper_function() -> int:
+        return 42
 
     @staticmethod
     def _response_from_string(string: str) -> Any:
