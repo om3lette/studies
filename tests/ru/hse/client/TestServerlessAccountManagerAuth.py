@@ -1,5 +1,7 @@
-import pytest
+from secrets import token_hex
 from unittest import mock
+
+import pytest
 
 from ru.hse.OperationException import OperationException
 from ru.hse.Account import Account
@@ -11,15 +13,14 @@ from ru.hse.OperationResponse import OperationResponse
 
 class TestServerlessAccountManagerAuth:
     def setup_method(self):
+        self.test_password = token_hex(16)
         self.data_source = mock.create_autospec(IAccountDataSource)
         self.auth_source = mock.create_autospec(IAuthorizationSource)
 
     def test_login_success(self):
         #arrange
         correct_login = "user"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(
-            correct_password)  # Предположим, что метод существует в классе или импортирован
+        correct_password = self.test_password
         correct_session = 1
 
         #record
@@ -39,9 +40,7 @@ class TestServerlessAccountManagerAuth:
     def test_call_login_invalid_credentials(self):
         #arrange
         correct_login = "user"
-        incorrect_password = "wrongPassword"  # Исправлено: должно отличаться от корректного пароля в коде Java (в оригинале оба были somePassword)
-        encodedIncorrect = AccountManager.get_encoded_password(incorrect_password) if hasattr(AccountManager,
-                                                                                              'get_encoded_password') else ""
+        incorrect_password = f"wrong-{self.test_password}"
 
         #record
         self.auth_source.login.return_value = OperationResponse(OperationResponse.NO_USER_INCORRECT_PASSWORD, None)
@@ -72,8 +71,7 @@ class TestServerlessAccountManagerAuth:
     def test_call_login_already_logged_remote(self):
         #arrange
         correct_login = "user"
-        incorrect_password = "somePassword"
-        encodedIncorrect = "mocked_encoded"
+        incorrect_password = self.test_password
         correct_session = 1
 
         #record
@@ -97,8 +95,7 @@ class TestServerlessAccountManagerAuth:
     def test_call_login_already_logged_local(self):
         #arrange
         correct_login = "user"
-        incorrect_password = "somePassword"
-        encodedIncorrect = "mocked_encoded"
+        incorrect_password = self.test_password
         correct_session = 1
 
         #record
@@ -129,8 +126,7 @@ class TestServerlessAccountManagerAuth:
     def test_logout_success(self):
         # arrange
         correct_login = "user"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         correct_session = 1
 
         # record
@@ -153,8 +149,7 @@ class TestServerlessAccountManagerAuth:
     def test_logout_not_logged_remote(self):
         # arrange
         correct_login = "user"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         correct_session = 1
 
         # record
@@ -181,8 +176,7 @@ class TestServerlessAccountManagerAuth:
     def test_logout_not_logged_local(self):
         # arrange
         correct_login = "user"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         correct_session = 1
 
         # record
@@ -209,7 +203,6 @@ class TestServerlessAccountManagerAuth:
 
     def test_account_manager_init_null_argument_first(self):
         # arrange
-        manager = None
         data_source = "some_data_source"  # Предполагаем, что dataSource передается как параметр в Java-версии
 
         # act
@@ -314,8 +307,7 @@ class TestServerlessAccountManagerAuth:
     def test_logout_incorrect_session(self):
         # arrange
         correct_login = "user"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         correct_session = 1
         incorrect_session = 9
         delta_correct_deposit = 100.0

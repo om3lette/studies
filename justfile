@@ -1,6 +1,7 @@
-default: check-format lint check-cognitive-complexity statical-analysis check-dead-code scan-for-vulnerabilities test
+default: check-format lint check-cognitive-complexity statical-analysis check-dead-code scan-for-vulnerabilities scan-test-vulnerabilities test
 
 src_path := 'src'
+tests_path := 'tests'
 
 # Apply formatting
 format:
@@ -24,11 +25,15 @@ statical-analysis:
 
 # Check for dead code
 check-dead-code:
-    vulture {{ src_path }} vulture_whitelist.py
+    vulture {{ src_path }} {{ tests_path }} vulture_whitelist.py
 
 # Scan for vulnerabilities
 scan-for-vulnerabilities:
     bandit -r {{ src_path }}
+
+# Pytest uses assert for test expectations. Keep B101 enabled for src.
+scan-test-vulnerabilities:
+    bandit -r {{ tests_path }} --skip B101
 
 # Run tests
 [positional-arguments]

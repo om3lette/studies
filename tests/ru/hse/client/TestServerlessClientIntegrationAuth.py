@@ -1,17 +1,19 @@
 
-import pytest
+from secrets import token_hex
 from unittest import mock
+
+import pytest
 
 from ru.hse.OperationException import OperationException
 from ru.hse.Account import Account
 from ru.hse.OperationResponse import OperationResponse
-from ru.hse.client.AccountManager import AccountManager
 from ru.hse.client.Client import Client
 from ru.hse.IAuthorizationSource import IAuthorizationSource
 from ru.hse.IAccountDataSource import IAccountDataSource
 
 class TestServerlessClientIntegrationAuth:
     def setup_method(self):
+        self.test_password = token_hex(16)
         self.data_source = mock.create_autospec(IAccountDataSource)
         self.auth_source = mock.create_autospec(IAuthorizationSource)
 
@@ -19,8 +21,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_login_correct_success(self):
         #arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         #record
@@ -44,8 +45,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_login_exceptions(self, exception_code):
         #arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         #record
@@ -64,8 +64,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_login_correct_success(self):
         #arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         #record
@@ -88,8 +87,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_login_login_already_logged(self):
         #arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         #record
@@ -114,8 +112,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_not_logged_remote(self):
         #arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         #record
@@ -140,12 +137,10 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_not_logged_local(self):
         # arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
         session_id = 1
         client = Client(self.auth_source, self.data_source)
         a = Account(correct_login)  # white box :(
-        a.activeSession = session_id
+        a.active_session = session_id
         a.init_data_storage(self.data_source)
 
         # act
@@ -161,8 +156,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_logged_success(self):
         # arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         # record
@@ -186,8 +180,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_exceptions(self, exception_code):
         # arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)
+        correct_password = self.test_password
         session_id = 1
 
         # record
@@ -210,8 +203,7 @@ class TestServerlessClientIntegrationAuth:
     def test_client_double_logout_logged_success(self):
         #arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
-        encoded_password = AccountManager.get_encoded_password(correct_password)  # Предположим, что метод get_encoded_password имитирован или существует в классе (используется как есть)
+        correct_password = self.test_password
         session_id = 1
 
         #record

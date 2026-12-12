@@ -17,8 +17,9 @@ CHECKS: Final[tuple[Check, ...]] = (
     Check("Flake8", "lint"),
     Check("Flake8 cognitive complexity", "check-cognitive-complexity"),
     Check("Pyrefly", "statical-analysis"),
-    Check("Vulture", "check-dead-code"),
-    Check("Bandit", "scan-for-vulnerabilities"),
+    Check("Vulture (src and tests)", "check-dead-code"),
+    Check("Bandit (src)", "scan-for-vulnerabilities"),
+    Check("Bandit (tests)", "scan-test-vulnerabilities"),
     # The Java system tests require the untracked local server bundle.
     Check(
         "Pytest", "test", ("--ignore=tests/ru/hse/client/TestServerClientSystem.py",)
