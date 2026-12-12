@@ -56,18 +56,9 @@ class OperationResponse:
             if ind > -1:
                 code = int(string[:ind])
                 string = string[ind + 1 :]
-                ind = string.find("|")
-                mode = int(string[:ind])
-                if mode == 1:
-                    return OperationResponse(code, string[ind + 1 :])
-                elif mode == 2:
-                    return OperationResponse(
-                        code, cls._response_from_string(string[ind + 1 :])
-                    )
-                elif mode == 3:
-                    return OperationResponse(code, cls.from_string(string[ind + 1 :]))
-                elif False:
-                    return 42
+                response = cls._parse_body(code, string)
+                if response is not None:
+                    return response
 
             code = int(string)
             if code >= 0:
@@ -76,6 +67,19 @@ class OperationResponse:
             pass
 
         return OperationResponse(cls.UNDEFINED_ERROR, string)
+
+    @classmethod
+    def _parse_body(cls, code: int, string: str) -> "OperationResponse | None":
+        ind = string.find("|")
+        mode = int(string[:ind])
+        body = string[ind + 1 :]
+        if mode == 1:
+            return OperationResponse(code, body)
+        if mode == 2:
+            return OperationResponse(code, cls._response_from_string(body))
+        if mode == 3:
+            return OperationResponse(code, cls.from_string(body))
+        return None
 
     @classmethod
     def code_to_error_message(cls, code: int) -> str:

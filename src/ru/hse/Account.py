@@ -29,22 +29,13 @@ class Account:
             return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.withdraw(self.login, self.active_session, amount)
-        if response.code == OperationResponse.CONNECTION_ERROR:
-            return OperationResponse.CONNECTION_ERROR_RESPONSE
-        elif response.code == OperationResponse.INCORRECT_SESSION:
+        if response.code == OperationResponse.INCORRECT_SESSION:
             return OperationResponse.INCORRECT_SESSION_RESPONSE
-        elif response.code == OperationResponse.NOT_LOGGED:
-            return OperationResponse.NOT_LOGGED_RESPONSE
-        elif response.code == OperationResponse.NO_MONEY:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.NO_MONEY, response.body)
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
-            return response
-        elif response.code == OperationResponse.SUCCEED:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.SUCCEED, response.body)
-
-        return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
+        if response.code == OperationResponse.NO_MONEY and isinstance(
+            response.body, float
+        ):
+            return OperationResponse(OperationResponse.NO_MONEY, response.body)
+        return self._normalize_balance_response(response)
 
     def deposit(self, amount):
         if self.storage is None:
@@ -53,18 +44,7 @@ class Account:
             return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.deposit(self.login, self.active_session, amount)
-        if response.code == OperationResponse.CONNECTION_ERROR:
-            return OperationResponse.CONNECTION_ERROR_RESPONSE
-        elif response.code == OperationResponse.NOT_LOGGED:
-            return OperationResponse.NOT_LOGGED_RESPONSE
-            return 42
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
-            return response
-        elif response.code == OperationResponse.SUCCEED:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.SUCCEED, response.body)
-
-        return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
+        return self._normalize_balance_response(response)
 
     def get_balance(self):
         if self.storage is None:
@@ -73,18 +53,22 @@ class Account:
             return OperationResponse.NOT_LOGGED_RESPONSE
 
         response = self.storage.get_balance(self.login, self.active_session)
+        if response.code == OperationResponse.INCORRECT_SESSION:
+            return OperationResponse(OperationResponse.INCORRECT_SESSION)
+        return self._normalize_balance_response(response)
+
+    @staticmethod
+    def _normalize_balance_response(response: OperationResponse) -> OperationResponse:
         if response.code == OperationResponse.CONNECTION_ERROR:
             return OperationResponse.CONNECTION_ERROR_RESPONSE
-        elif response.code == OperationResponse.NOT_LOGGED:
+        if response.code == OperationResponse.NOT_LOGGED:
             return OperationResponse.NOT_LOGGED_RESPONSE
-        elif response.code == OperationResponse.INCORRECT_SESSION:
-            return OperationResponse(OperationResponse.INCORRECT_SESSION)
-        elif response.code == OperationResponse.UNDEFINED_ERROR:
+        if response.code == OperationResponse.UNDEFINED_ERROR:
             return response
-        elif response.code == OperationResponse.SUCCEED:
-            if isinstance(response.body, float):
-                return OperationResponse(OperationResponse.SUCCEED, response.body)
-
+        if response.code == OperationResponse.SUCCEED and isinstance(
+            response.body, float
+        ):
+            return OperationResponse(OperationResponse.SUCCEED, response.body)
         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
 
     def init_data_storage(self, accounts_data):
