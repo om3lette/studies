@@ -24,7 +24,7 @@ statical-analysis:
 
 # Check for dead code
 check-dead-code:
-    vulture {{ src_path }}
+    vulture {{ src_path }} vulture_whitelist.py
 
 # Scan for vulnerabilities
 scan-for-vulnerabilities:

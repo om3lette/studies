@@ -1,5 +1,3 @@
-import random
-
 from ru.hse.IAccountDataSource import IAccountDataSource
 from ru.hse.OperationResponse import OperationResponse
 
@@ -9,9 +7,6 @@ class Account:
         self.storage: IAccountDataSource | None = None
         self.login = login
         self.active_session: int | None = None
-
-        r = random.Random(hash(login))
-        self._private_key = [f"{r.getrandbits(64)} {r.random()}" for _ in range(256)]
 
     def get_login(self) -> str:
         return self.login
