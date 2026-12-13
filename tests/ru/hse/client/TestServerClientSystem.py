@@ -41,14 +41,15 @@ class TestServerClientSystem:
         if java is None:
             pytest.fail("The local integration server requires Java on PATH")
 
-        log_path = tmp_path_factory.mktemp("java-server") / "stdout.log"
+        server_work_dir = tmp_path_factory.mktemp("java-server")
+        log_path = server_work_dir / "stdout.log"
 
         # An absolute executable and fixed arguments launch the local JAR without a shell.
         with (
             log_path.open("wb") as server_log,
             Popen(  # nosec B603
                 [str(Path(java).resolve(strict=True)), "-jar", str(jar_path)],
-                cwd=server_dir,
+                cwd=server_work_dir,
                 stdin=PIPE,
                 stdout=server_log,
                 text=True,
@@ -83,22 +84,22 @@ class TestServerClientSystem:
 
         #assert
         assert account is not None
-        assert account.active_session
+        assert account.active_session is not None
 
-        self.client.logout(account)
+        assert self.client.logout(account)
 
     def test_client_login_success(self):
         #arrange
         login = f"loginCorrectForRelogin_{token_hex(8)}"
         password = token_hex(16)
         account = self.client.register(login, password)
-        self.client.logout(account)
+        assert self.client.logout(account)
 
         #act
         account = self.client.login(login, password)
 
         #assert
         assert account is not None
-        assert account.active_session
+        assert account.active_session is not None
 
-        self.client.logout(account)
+        assert self.client.logout(account)
