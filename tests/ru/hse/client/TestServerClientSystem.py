@@ -1,5 +1,4 @@
 import os
-import socket
 import time
 from pathlib import Path
 from secrets import token_hex
@@ -13,20 +12,22 @@ import pytest
 from ru.hse.client.Client import Client
 
 
-def _wait_port(host: str, port: int, timeout_s: float = 10.0) -> None:
+def _wait_for_server(process: Popen, log_path: Path, timeout_s: float = 12.0) -> None:
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
-        try:
-            with socket.create_connection((host, port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
+        if (exit_code := process.poll()) is not None:
+            pytest.fail(f"Java server exited with code {exit_code} during startup")
+        if "Server is running on http://localhost:7000" in log_path.read_text(
+            encoding="utf-8", errors="replace"
+        ):
+            return
+        time.sleep(0.1)
+    pytest.fail(f"Java server did not report readiness within {timeout_s}s")
 
 
 class TestServerClientSystem:
     @pytest.fixture(scope="module", autouse=True)
-    def server_for_tests(self):
+    def server_for_tests(self, tmp_path_factory):
         server_url = os.getenv("SERVER_URL")
         if server_url:
             yield "external-server"
@@ -40,15 +41,22 @@ class TestServerClientSystem:
         if java is None:
             pytest.fail("The local integration server requires Java on PATH")
 
+        log_path = tmp_path_factory.mktemp("java-server") / "stdout.log"
+
         # An absolute executable and fixed arguments launch the local JAR without a shell.
-        with Popen(  # nosec B603
-            [str(Path(java).resolve(strict=True)), "-jar", str(jar_path)],
-            cwd=server_dir,
-            stdin=PIPE,
-            text=True,
-        ) as process:
+        with (
+            log_path.open("wb") as server_log,
+            Popen(  # nosec B603
+                [str(Path(java).resolve(strict=True)), "-jar", str(jar_path)],
+                cwd=server_dir,
+                stdin=PIPE,
+                stdout=server_log,
+                text=True,
+            ) as process,
+        ):
             try:
-                _wait_port("127.0.0.1", 7000, timeout_s=12)
+                # The JAR prints its readiness message after registering all routes.
+                _wait_for_server(process, log_path)
                 yield "local-server"
             finally:
                 try:
@@ -60,6 +68,7 @@ class TestServerClientSystem:
                     except TimeoutExpired:
                         process.kill()
                         process.wait()
+                print(log_path.read_text(encoding="utf-8", errors="replace"), end="")
 
     def setup_method(self):
         self.client = Client(os.getenv("SERVER_URL", "http://localhost:7000"), None)

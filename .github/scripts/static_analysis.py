@@ -21,9 +21,7 @@ CHECKS: Final[tuple[Check, ...]] = (
     Check("Bandit (src)", "scan-for-vulnerabilities"),
     Check("Bandit (tests)", "scan-test-vulnerabilities"),
     # The Java system tests require the untracked local server bundle.
-    Check(
-        "Pytest", "test", ("--ignore=tests/ru/hse/client/TestServerClientSystem.py",)
-    ),
+    Check("Pytest", "test"),
 )
 
 
